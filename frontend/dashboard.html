@@ -1,0 +1,27 @@
+<h2>Admin Dashboard</h2>
+
+<input id="title" placeholder="Title"><br>
+<textarea id="content"></textarea><br>
+
+<button onclick="addBlog()">Add Blog</button>
+
+<script>
+let token = localStorage.getItem("token");
+
+if(!token){
+alert("Login first");
+window.location.href="login.html";
+}
+
+async function addBlog(){
+await fetch(`http://127.0.0.1:8000/add-blog?token=${token}`,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+title:title.value,
+content:content.value
+})
+});
+alert("Added");
+}
+</script>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Court Gazette</title>
+
+<style>
+body { margin:0; font-family: Arial; }
+header { background:#6a0dad; color:white; padding:20px; text-align:center; }
+nav { display:flex; justify-content:center; gap:20px; background:white; padding:10px; }
+nav a { color:#6a0dad; font-weight:bold; cursor:pointer; }
+.container { padding:40px; text-align:center; }
+.hidden { display:none; }
+#homePage { background:linear-gradient(to right,#6a0dad,#a855f7); color:white; }
+.card { background:white; padding:15px; margin:15px auto; width:60%; border-radius:10px; }
+button { background:#6a0dad; color:white; padding:10px; border:none; }
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>Court Gazette</h1>
+</header>
+
+<nav>
+<a onclick="showPage('home')">Home</a>
+<a onclick="showPage('blogs')">Blogs</a>
+
+</nav>
+
+<div id="homePage" class="container">
+<h2>Welcome to Court Gazette</h2>
+<button onclick="showPage('blogs')">View Blogs</button>
+</div>
+
+<div id="blogPage" class="container hidden">
+<h2>Blogs</h2>
+<div id="blogList">Loading...</div>
+</div>
+
+<script>
+function showPage(page){
+document.getElementById("homePage").classList.add("hidden");
+document.getElementById("blogPage").classList.add("hidden");
+
+if(page==='home'){
+document.getElementById("homePage").classList.remove("hidden");
+}
+else{
+document.getElementById("blogPage").classList.remove("hidden");
+loadBlogs();
+}
+}
+
+async function loadBlogs(){
+    let container = document.getElementById("blogList");
+
+    // 👇 loading show karo
+    container.innerHTML = "Loading...";
+
+    try {
+        let res = await fetch("http://127.0.0.1:8000/blogs");
+        let data = await res.json();
+
+        // 👇 agar empty hai
+        if(data.length === 0){
+            container.innerHTML = "<p>No blogs yet</p>";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        data.forEach((blog, index)=>{
+    let preview = blog.content.substring(0, 80) + "...";
+
+    container.innerHTML += `
+    <div class="card">
+        <h3>${blog.title}</h3>
+        <p>${preview}</p>
+
+        <button onclick="readMore(${index})">Read More</button>
+    </div>`;
+});
+
+    } catch (err) {
+        container.innerHTML =
+        "<p style='color:red'>Error connecting to backend</p>";
+        console.log(err);
+    }
+}
+function readMore(index){
+    localStorage.setItem("blogIndex", index);
+    window.location.href = "blog.html";
+}
+</script>
+
+</body>
+</html>

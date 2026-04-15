@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Blog</title>
+<style>
+body { font-family: Arial; padding:40px; }
+</style>
+</head>
+<body>
+
+<h2 id="title"></h2>
+<p id="content"></p>
+
+<a href="index.html">⬅ Back</a>
+
+<script>
+async function loadBlog(){
+    let index = localStorage.getItem("blogIndex");
+
+    let res = await fetch("http://127.0.0.1:8000/blogs");
+    let data = await res.json();
+
+    let blog = data[index];
+
+    document.getElementById("title").innerText = blog.title;
+    document.getElementById("content").innerText = blog.content;
+}
+
+loadBlog();
+</script>
+
+</body>
+</html>

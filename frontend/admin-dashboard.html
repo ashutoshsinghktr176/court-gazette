@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+
+<style>
+body { font-family: Arial; padding:40px; }
+input, textarea { width:300px; padding:10px; margin:10px 0; }
+button { background:purple; color:white; padding:10px; border:none; margin-right:10px; }
+.card { border:1px solid #ccc; padding:10px; margin-top:10px; }
+</style>
+
+</head>
+<body>
+
+<script>
+// 🔐 Protect page
+if(localStorage.getItem("isAdmin") !== "true"){
+    alert("Login first!");
+    window.location.href = "admin.html";
+}
+</script>
+
+<h2>Admin Panel</h2>
+
+<!-- Add Blog -->
+<input id="title" placeholder="Title"><br>
+<textarea id="content" placeholder="Content"></textarea><br>
+
+<button onclick="addBlog()">Add Blog</button>
+
+<!-- Change Credentials -->
+<h3>Change Username & Password</h3>
+
+<input id="newUser" placeholder="New Username"><br>
+<input id="newPass" placeholder="New Password"><br>
+
+<button onclick="changeCredentials()">Update</button>
+
+<!-- Manage Blogs -->
+<h3>Manage Blogs</h3>
+<div id="adminBlogs"></div>
+
+<script>
+// Load Blogs
+async function loadAdminBlogs(){
+    let res = await fetch("http://127.0.0.1:8000/blogs");
+    let data = await res.json();
+
+    let container = document.getElementById("adminBlogs");
+    container.innerHTML = "";
+
+    data.forEach((blog)=>{
+        container.innerHTML += `
+        <div class="card">
+            <h4>${blog.title}</h4>
+            <p>${blog.content}</p>
+
+            <button onclick="editBlog(${blog.id})">Edit</button>
+            <button onclick="deleteBlog(${blog.id})">Delete</button>
+        </div>`;
+    });
+}
+
+// Add Blog
+async function addBlog(){
+    let title = document.getElementById("title").value;
+    let content = document.getElementById("content").value;
+
+    await fetch("http://127.0.0.1:8000/add-blog", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({title, content})
+    });
+
+    alert("Blog Added!");
+    loadAdminBlogs();
+}
+
+// Delete Blog
+async function deleteBlog(id){
+    await fetch(`http://127.0.0.1:8000/delete-blog/${id}`, {
+        method: "DELETE"
+    });
+
+    alert("Deleted!");
+    loadAdminBlogs();
+}
+
+// Edit Blog
+async function editBlog(id){
+    let newTitle = prompt("Enter new title:");
+    let newContent = prompt("Enter new content:");
+
+    await fetch(`http://127.0.0.1:8000/update-blog/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({title:newTitle, content:newContent})
+    });
+
+    alert("Updated!");
+    loadAdminBlogs();
+}
+
+// Change Credentials
+async function changeCredentials(){
+    let username = document.getElementById("newUser").value;
+    let password = document.getElementById("newPass").value;
+
+    await fetch("http://127.0.0.1:8000/change-credentials", {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({username, password})
+    });
+
+    alert("Credentials Updated!");
+}
+
+// Load on start
+loadAdminBlogs();
+</script>
+
+</body>
+</html>
